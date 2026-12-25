@@ -101,6 +101,14 @@ else
   echo "OSC_HOSTNAME not set, using default configuration"
 fi
 
+# Valkey/Redis: GlitchTip 7 defaults to redis://redis:6379/0, a host that does not exist on OSC,
+# and answers 502 while cache, sessions and tasks fail. When no Valkey/Redis address is given,
+# set VALKEY_URL to an empty string, which makes GlitchTip use PostgreSQL for queue, cache and sessions.
+if [ -z "${VALKEY_URL+x}" ] && [ -z "${REDIS_URL+x}" ] && [ -z "${VALKEY_HOST+x}" ] && [ -z "${REDIS_HOST+x}" ]; then
+  export VALKEY_URL=""
+  echo "No Valkey/Redis address given, running without Valkey (PostgreSQL for queue, cache and sessions)"
+fi
+
 # Persistent Storage Path Configuration
 echo "Configuring persistent storage paths..."
 export MEDIA_ROOT="/data/media"
